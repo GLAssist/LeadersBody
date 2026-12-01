@@ -29,12 +29,6 @@ start_time = now.replace(hour=10, minute=10, second=0, microsecond=0)
 
 stream_data = defaultdict(list)
 
-class ExecutionMode(Enum):
-    STREAMING = 1
-    SCHEDULED = 2
-
-execution_mode = ExecutionMode.STREAMING
-
 
 def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute', ):
 
@@ -101,7 +95,9 @@ def SentimentMatrix():
 
     for symbol, prices in stream_data.items():
         num_groups = len(prices) // 3
-
+        if len(prices) > 140:
+            pass
+        
         if num_groups > 4:
             np_price = np.array(prices)
             max_price = max(np_price)
@@ -136,16 +132,9 @@ def SentimentMatrix():
 
 
 async def handler(websocket):
-    global execution_mode
     print("Client connected")
-
     try:
         async for message in websocket:
-
-            # Ignore incoming tick processing in scheduled mode
-            if execution_mode != ExecutionMode.STREAMING:
-                continue
-
             data = json.loads(message)
             hlc_data = data.get("HLC")
             if isinstance(hlc_data, dict):
@@ -171,15 +160,8 @@ async def handler(websocket):
 
 
 async def scheduled_broadcast(websocket):
-    global execution_mode
-
-    if execution_mode == ExecutionMode.SCHEDULED:
-        return
 
     try:
-        # Stop live sentiment processing
-        execution_mode = ExecutionMode.SCHEDULED
-
         print("Switching to SCHEDULED mode")       
 
         sentiment = await asyncio.to_thread(ScriptsOHLC)
@@ -192,8 +174,6 @@ async def scheduled_broadcast(websocket):
     except Exception as e:
         print(f"Scheduled broadcast error: {e}")           
 
-
-URL = os.getenv("WS_URL", f"ws://{SERVER}:7000")
 
 async def check_socket(url, timeout=3):
     parsed = urlparse(url)
@@ -213,6 +193,7 @@ async def check_socket(url, timeout=3):
     except (OSError, asyncio.TimeoutError):
         return False
 
+URL = os.getenv("WS_URL", f"ws://{SERVER}:7000")
 async def run_sender():
 
     if await check_socket(URL):  

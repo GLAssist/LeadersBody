@@ -8,9 +8,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY Leaders15MinVNBB.py scripts.json .
+COPY Leaders15MinVNBB.py NiftyAnalysis.py scripts.json .
 
-RUN useradd -m app
+RUN useradd -m app \
+    && mkdir -p /app/analysis-output \
+    && chown app:app /app/analysis-output
 USER app
 
 CMD ["python", "Leaders15MinVNBB.py"]

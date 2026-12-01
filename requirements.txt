@@ -2,6 +2,8 @@ websockets
 requests
 numpy
 pandas
+matplotlib
 apscheduler
 python-dotenv
+redis>=5.0
 tzdata
