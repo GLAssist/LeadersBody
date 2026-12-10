@@ -5,15 +5,15 @@ services:
     env_file: .env
     environment:
       WS_URL: ws://host.docker.internal:7000
+      REDIS_URL: ${REDIS_URL:-redis://host.docker.internal:6379/0}
     command: ["python", "Leaders15MinVNBB.py"]
     restart: unless-stopped
 
-  niftyanalysis:
-    image: ${DOCKERHUB_USERNAME}/niftyanalysis-1.0.0
+  niftyindexcandles:
+    image: ${DOCKERHUB_USERNAME}/niftyindex15mincandles-1.0.0
     build: .
     env_file: .env
     environment:
-      WS_URL: ws://host.docker.internal:7000
       REDIS_URL: ${REDIS_URL:-redis://host.docker.internal:6379/0}
-    command: ["python", "NiftyAnalysis.py"]
+    command: ["python", "NiftyIndexCandles.py"]
     restart: unless-stopped

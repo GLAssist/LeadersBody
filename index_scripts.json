@@ -1,0 +1,35 @@
+[
+  {
+    "tradingsymbol": "NIFTY-50",
+    "instrument_token": 256265
+  },
+  {
+
+    "tradingsymbol": "NIFTY-BANK",
+    "instrument_token": 260105
+  },
+  {
+    "tradingsymbol": "NIFTY-IT",
+    "instrument_token": 259849
+  },
+  {
+    "tradingsymbol": "NIFTY-PHARMA",
+    "instrument_token": 262409
+  },
+  {
+    "tradingsymbol": "NIFTY-AUTO",
+    "instrument_token": 263433
+  },
+  {
+    "tradingsymbol": "NIFTY-FMCG",
+    "instrument_token": 261897
+  },
+  {
+    "tradingsymbol": "NIFTY-METAL",
+    "instrument_token": 263689
+  },
+  {
+    "tradingsymbol": "NIFTY-CONSR",
+    "instrument_token": 288777
+  }
+]
