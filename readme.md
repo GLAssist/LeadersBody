@@ -1,1 +1,1 @@
-docker compose run --rm niftyindexcandles python NiftyIndexCandles.py --run-once --debug
+docker compose up -d niftyindexcandles

@@ -103,7 +103,6 @@ async def handler(websocket):
     
                     sentiment = SentimentMatrix(stream_data)
                     if sentiment:
-                        print(f"Sending sentiment: {sentiment}")
                         await websocket.send(json.dumps({'LeadersSentiment': sentiment}))
                     else:
                         print("no sentiment")
