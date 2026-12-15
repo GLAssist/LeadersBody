@@ -1,11 +1,10 @@
-
 import json
 import os
 import argparse
 import logging
 import requests
-from datetime import date, timedelta
 import redis
+from datetime import date, timedelta
 from dotenv import load_dotenv
 from zoneinfo import ZoneInfo
 from apscheduler.schedulers.blocking import BlockingScheduler
@@ -18,6 +17,10 @@ load_dotenv()
 ENCTOKEN = os.getenv("ENCTOKEN")
 USER = os.getenv("USER_ID")
 IST = ZoneInfo("Asia/Kolkata")
+REDIS_CLIENT = redis.Redis.from_url(
+    os.getenv("REDIS_URL") or "redis://localhost:6379/0",
+    decode_responses=True,
+)
 
 
 def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute', ):
@@ -52,8 +55,6 @@ def RunBusinessLogic():
     with open("index_scripts.json", "r") as f:
         stocks = json.load(f)
 
-    results = []
-
     for stock in stocks:
 
         token = stock["instrument_token"]
@@ -65,13 +66,15 @@ def RunBusinessLogic():
                 print(f"No OHLC data for {symbol}; skipping.")
                 continue
 
-            L5_15MinCandle = [x for x in ohlc[-5:]]
+            candles = ohlc[-25:]
+            REDIS_CLIENT.set(
+                f"nifty:candles:{symbol}",
+                json.dumps(candles),
+            )
         except Exception as e:
             print(f"Error processing {symbol}: {e}")
             continue
-
-        results.append({'symbol':symbol, 'candles': L5_15MinCandle})
-
+    REDIS_CLIENT.set("IndexFreshFlag", int(True))
 
 def CreateMarketScheduleTrigger():
     """Run on weekdays every 15 minutes from 09:15 through 15:30 IST."""
