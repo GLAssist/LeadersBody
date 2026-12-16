@@ -1,6 +1,5 @@
 import json
 import os
-import logging
 import requests
 import redis
 from datetime import date, datetime, timedelta
@@ -103,18 +102,12 @@ def CreateMarketScheduleTrigger():
 
 
 if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-    )
-
     scheduler = BlockingScheduler(timezone=IST)
     scheduler.add_job(
         RunBusinessLogic,
         trigger=CreateMarketScheduleTrigger(),
         id="save_ohlc_high_low_to_redis",
         next_run_time=datetime.now(IST),
-        misfire_grace_time=None,
     )
 
     print("OHLC Redis job scheduled every 15 minutes, weekdays 09:15 to 15:30 IST.")
