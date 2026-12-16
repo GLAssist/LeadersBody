@@ -1,1 +1,1 @@
-docker compose up -d niftyindexcandles
+docker compose up --build -d niftyindexcandles
