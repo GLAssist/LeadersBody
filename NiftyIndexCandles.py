@@ -20,8 +20,7 @@ REDIS_CLIENT = redis.Redis.from_url(
     decode_responses=True,
 )
 
-
-def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute', ):
+def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute'):
 
     today = date.today().strftime('%Y-%m-%d')
     fromday = (date.today() - timedelta(days=5)).strftime('%Y-%m-%d')
@@ -37,16 +36,16 @@ def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute', ):
         response.raise_for_status()
         
         # If the API returns JSON, parse it
-        data = response.json()
-        candles = data.get('data').get('candles')
-        return candles
+        data = response.json().get('data') or {}
+        candles = data.get('candles')
+        return candles if isinstance(candles, list) else None
     
     except requests.exceptions.Timeout:
-        print("Request timed out.")
+        print(f"15-minute OHLC request timed out for instrument {instrument}.")
     except requests.exceptions.HTTPError as err:
-        print(f"HTTP error occurred: {err}")
+        print(f"15-minute OHLC HTTP error for instrument {instrument}: {err}")
     except requests.exceptions.RequestException as err:
-        print(f"Error occurred: {err}")
+        print(f"15-minute OHLC request failed for instrument {instrument}: {err}")
 
 
 def RunBusinessLogic():
@@ -60,18 +59,23 @@ def RunBusinessLogic():
 
         try:
             ohlc = GetScriptOHLC(token)
-            if not ohlc:
-                print(f"No OHLC data for {symbol}; skipping.")
-                continue
+            if ohlc is not None:
+                REDIS_CLIENT.set(
+                    f"nifty:candles:{symbol}",
+                    json.dumps(ohlc[-25:]),
+                )
+                highslist = [x[2] for x in ohlc]
+                lowslist = [x[3] for x in ohlc]
+                REDIS_CLIENT.set(
+                    f"nifty:candlesHL:{symbol}",  
+                    json.dumps([highslist, lowslist])
+                )
+            else:
+                print(f"No 15-minute OHLC data for {symbol}; its candle cache was not updated.")
 
-            candles = ohlc[-25:]
-            REDIS_CLIENT.set(
-                f"nifty:candles:{symbol}",
-                json.dumps(candles),
-            )
         except Exception as e:
-            print(f"Error processing {symbol}: {e}")
-            continue
+            print(f"Error processing 15-minute candles for {symbol}: {e}")
+
     REDIS_CLIENT.set("IndexFreshFlag", int(True))
 
 def CreateMarketScheduleTrigger():

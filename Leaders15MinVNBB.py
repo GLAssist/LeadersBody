@@ -36,13 +36,18 @@ async def ReadRedisCandles(websocket):
         print("IndexFreshFlag is missing in Redis; skipping candle read.")
         return False
 
-    if flag in ("1", b"1"):
+    if flag == "1":
         for stock in Symbols:
             symbol = stock["tradingsymbol"]
             candles_json = await REDIS_CLIENT.get(f"nifty:candles:{symbol}")
             CandleStore[symbol] = json.loads(candles_json) if candles_json else []
 
+            candles_hl_json = await REDIS_CLIENT.get(f"nifty:candlesHL:{symbol}")
+            if candles_hl_json:
+                CandleStore[f"{symbol}_HL"] = json.loads(candles_hl_json)
+
         await websocket.send(json.dumps({"IndexCandles": CandleStore}))
+
         await REDIS_CLIENT.set("IndexFreshFlag", 0)
         print("Fresh data read from Redis and sent to client.")
 

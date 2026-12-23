@@ -4,9 +4,16 @@
     "instrument_token": 256265
   },
   {
-
     "tradingsymbol": "NIFTY-BANK",
     "instrument_token": 260105
+  },
+  {
+    "tradingsymbol": "NIFTY-MID-SELECT",
+    "instrument_token": 288009
+  },
+  {
+    "tradingsymbol": "NIFTY-FIN-SERVICE",
+    "instrument_token": 257801
   },
   {
     "tradingsymbol": "NIFTY-IT",
@@ -38,7 +45,6 @@
     "weight": 10.07
   },
   {
-
     "tradingsymbol": "HDFCBANK",
     "instrument_token": 341249,
     "weight": 6.24
