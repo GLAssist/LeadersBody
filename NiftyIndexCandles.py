@@ -48,6 +48,33 @@ def GetScriptOHLC(instrument='256265', timeframe=15, timeunit='minute'):
         print(f"15-minute OHLC request failed for instrument {instrument}: {err}")
 
 
+def GetSwingPoints(candles):
+    """Return swing-high and swing-low prices from OHLC candle arrays.
+
+    A candle is a swing high when its high is greater than the highs of both
+    neighboring candles. A candle is a swing low when its low is less than the
+    lows of both neighboring candles.
+    """
+    swing_highs = []
+    swing_lows = []
+
+    for index in range(1, len(candles) - 1):
+        previous_candle = candles[index - 1]
+        candle = candles[index]
+        next_candle = candles[index + 1]
+
+        high = candle[2]
+        low = candle[3]
+
+        if high > previous_candle[2] and high > next_candle[2]:
+            swing_highs.append(high)
+
+        if low < previous_candle[3] and low < next_candle[3]:
+            swing_lows.append(low)
+
+    return swing_highs, swing_lows
+
+
 def RunBusinessLogic():
     with open("index_scripts.json", "r") as f:
         stocks = json.load(f)
@@ -64,8 +91,7 @@ def RunBusinessLogic():
                     f"nifty:candles:{symbol}",
                     json.dumps(ohlc[-25:]),
                 )
-                highslist = [x[2] for x in ohlc]
-                lowslist = [x[3] for x in ohlc]
+                highslist, lowslist = GetSwingPoints(ohlc)
                 REDIS_CLIENT.set(
                     f"nifty:candlesHL:{symbol}",  
                     json.dumps([highslist, lowslist])
